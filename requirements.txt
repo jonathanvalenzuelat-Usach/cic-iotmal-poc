@@ -1,0 +1,12 @@
+dask[dataframe]==2026.11.0
+joblib>=1.5
+matplotlib>=3.10
+notebook>=7.4
+numpy>=2.3
+pandas>=2.3
+pyarrow>=21
+pytest>=8.4
+python-pptx>=1.0
+scikit-learn>=1.7
+scipy>=1.16
+seaborn>=0.13
