@@ -1,5 +1,9 @@
 # CIC-YNU-IoTMal vs CIC-IDS2017: PoC de detección de intrusiones
 
+[Abrir en Google Colab](https://colab.research.google.com/github/jonathanvalenzuelat-Usach/cic-iotmal-poc/blob/master/notebooks/01_PoC_preliminar.ipynb)
+
+Repositorio público: https://github.com/jonathanvalenzuelat-Usach/cic-iotmal-poc
+
 Proyecto de experimentación computacional que realiza una prueba de plausibilidad con datos reales del dataset **CIC-YNU-IoTMal 2026** y usa CIC-IDS2017 como referencia metodológica.
 
 ## Pregunta de investigación
