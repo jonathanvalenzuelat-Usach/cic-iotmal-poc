@@ -4,6 +4,10 @@
 
 Repositorio público: https://github.com/jonathanvalenzuelat-Usach/cic-iotmal-poc
 
+## Presentación de Entrega 2
+
+- [Presentación PPTX ordenada](docs/Entrega_2_PoC_CIC_YNU_IoTMal_2026_ordenada.pptx)
+
 Proyecto de experimentación computacional que realiza una prueba de plausibilidad con datos reales del dataset **CIC-YNU-IoTMal 2026** y usa CIC-IDS2017 como referencia metodológica.
 
 ## Pregunta de investigación
