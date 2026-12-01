@@ -1,0 +1,3 @@
+dataset,source_benign_rows,source_malicious_rows,sample_rows_per_class
+CIC-IDS2017,2273097,557646,10000
+CIC-YNU-IoTMal-2026-x86,82622,373019,10000

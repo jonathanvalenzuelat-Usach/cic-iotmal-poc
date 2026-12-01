@@ -1,0 +1,3 @@
+model,metric,estimate_a,estimate_b,difference_b_minus_a,ci_lower,ci_upper,minimum_improvement,confidence_level,conclusion
+random_forest,f1,0.9942399198597546,0.9853090172239108,-0.00893090263584373,-0.014260687997569766,-0.0035838512184627816,0.03,0.975,no respaldada para esta métrica
+random_forest,recall,0.9925,0.9725,-0.020000000000000018,-0.02949999999999997,-0.010993749999999988,0.03,0.975,no respaldada para esta métrica

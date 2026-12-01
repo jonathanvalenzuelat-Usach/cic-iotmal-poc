@@ -3,3 +3,6 @@ __pycache__/
 .ipynb_checkpoints/
 results/*.csv
 results/*.png
+!results/comparacion_modelos_cic_ids2017_iotmal.csv
+!results/hipotesis_cic_ids2017_iotmal_bootstrap.csv
+!results/resumen_muestras_cic_ids2017_iotmal.csv
