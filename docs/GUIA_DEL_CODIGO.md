@@ -180,14 +180,17 @@ Esta es la comparación solicitada:
    logística, árbol de decisión, Random Forest y KNN.
 4. Calcula precisión, recall y F1 para cada modelo y guarda
    `results/comparacion_modelos_cic_ids2017_iotmal.csv`.
-5. Toma Random Forest como modelo principal de H1 y estima intervalos
-   bootstrap para las diferencias de F1 y recall (IoTMal menos CIC-IDS2017).
-   La tabla `results/hipotesis_cic_ids2017_iotmal_bootstrap.csv` compara los
-   límites del intervalo con la mejora mínima 0.03.
+5. Evalúa H1 para los cuatro modelos y las dos métricas, calculando intervalos
+   bootstrap para las diferencias (IoTMal menos CIC-IDS2017). Aplica un nivel
+   individual 99.375% para mantener 95% de confianza familiar en las ocho
+   comparaciones. La tabla `results/hipotesis_cic_ids2017_iotmal_bootstrap.csv`
+   compara cada intervalo con la mejora mínima 0.03 y registra la conclusión
+   global.
 
-Los intervalos al 97.5% por métrica consideran que H1 puede satisfacerse por
-F1 o recall. El bootstrap mide incertidumbre en las observaciones del holdout;
-no captura cambios por volver a entrenar o cambiar de partición/captura.
+H1 queda inconclusa: regresión logística alcanza un ΔF1 puntual de +0.0416,
+pero su intervalo ajustado [0.0298, 0.0538] incluye valores inferiores al
+umbral de +0.03. El bootstrap mide incertidumbre en las observaciones del
+holdout; no captura cambios por volver a entrenar o cambiar de partición/captura.
 
 En los notebooks 01 y 02, la selección de hasta 25 000 filas por clase limita
 el tiempo y la memoria en Colab; si una clase tiene menos ejemplos, se toman

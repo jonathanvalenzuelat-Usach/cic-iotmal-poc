@@ -1,3 +1,9 @@
-model,metric,estimate_a,estimate_b,difference_b_minus_a,ci_lower,ci_upper,minimum_improvement,confidence_level,conclusion
-random_forest,f1,0.9942399198597546,0.9853090172239108,-0.00893090263584373,-0.014260687997569766,-0.0035838512184627816,0.03,0.975,no respaldada para esta métrica
-random_forest,recall,0.9925,0.9725,-0.020000000000000018,-0.02949999999999997,-0.010993749999999988,0.03,0.975,no respaldada para esta métrica
+model,metric,estimate_a,estimate_b,difference_b_minus_a,ci_lower,ci_upper,minimum_improvement,confidence_level,conclusion,h1_global_conclusion
+logistic,f1,0.9398852581691195,0.9814579629159258,0.0415727047468063,0.02978143930872675,0.05383652462768651,0.03,0.99375,inconclusa para este modelo/métrica,inconclusa: falta evidencia para confirmar o descartar el margen
+logistic,recall,0.942,0.966,0.02400000000000002,0.006000000000000005,0.04200000000000004,0.03,0.99375,inconclusa para este modelo/métrica,inconclusa: falta evidencia para confirmar o descartar el margen
+decision_tree,f1,0.9960079840319361,0.978069069826065,-0.017938914205871126,-0.0250540577020109,-0.011153696276622178,0.03,0.99375,no respaldada para este modelo/métrica,inconclusa: falta evidencia para confirmar o descartar el margen
+decision_tree,recall,0.998,0.97,-0.028000000000000025,-0.039000000000000035,-0.017499999999999988,0.03,0.99375,no respaldada para este modelo/métrica,inconclusa: falta evidencia para confirmar o descartar el margen
+random_forest,f1,0.9942399198597546,0.9853090172239108,-0.00893090263584373,-0.015337442011586247,-0.0028206716730898437,0.03,0.99375,no respaldada para este modelo/métrica,inconclusa: falta evidencia para confirmar o descartar el margen
+random_forest,recall,0.9925,0.9725,-0.020000000000000018,-0.031500000000000083,-0.009000000000000008,0.03,0.99375,no respaldada para este modelo/métrica,inconclusa: falta evidencia para confirmar o descartar el margen
+knn,f1,0.9794197867592364,0.9815610002525891,0.0021412134933527227,-0.00612261023501495,0.010640383266875875,0.03,0.99375,no respaldada para este modelo/métrica,inconclusa: falta evidencia para confirmar o descartar el margen
+knn,recall,0.9875,0.9715,-0.016000000000000014,-0.028000000000000025,-0.003623437500000409,0.03,0.99375,no respaldada para este modelo/métrica,inconclusa: falta evidencia para confirmar o descartar el margen

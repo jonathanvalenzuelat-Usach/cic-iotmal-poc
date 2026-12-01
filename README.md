@@ -74,12 +74,18 @@ experimento de transferencia entre datasets.
 | CIC-YNU-IoTMal x86 | Random Forest | 0.9985 | 0.9725 | 0.9853 |
 | CIC-YNU-IoTMal x86 | KNN | 0.9918 | 0.9715 | 0.9816 |
 
-Para el modelo principal preseleccionado (Random Forest), IoTMal menos
-CIC-IDS2017 dio **ΔF1 = -0.0089** (IC bootstrap 97.5%: [-0.0143, -0.0036]) y
-**Δrecall = -0.0200** (IC 97.5%: [-0.0295, -0.0110]). En esta corrida, ambos
-límites superiores están por debajo de la mejora requerida de 0.03, así que
-H1 **no queda respaldada**. Estos intervalos solo cuantifican variación del
-holdout; no incluyen la variación por volver a entrenar o cambiar de captura.
+Como H1 no fija un clasificador, se evaluaron sus dos métricas en los cuatro
+modelos (ocho comparaciones) y se usaron intervalos bootstrap al 99,375%
+(ajuste Bonferroni, confianza familiar 95%). Regresión logística obtuvo
+**ΔF1 = +0,0416**, pero su intervalo [0,0298, 0,0538] incluye valores por
+debajo del umbral +0,03. Para recall, **Δ = +0,0240** y el intervalo es
+[0,0060, 0,0420]. Por ello, aunque el aumento puntual de F1 supera el umbral,
+la evidencia ajustada no permite afirmar que la mejora mínima se cumpla:
+**H1 queda inconclusa**. Random Forest, en cambio, obtuvo ΔF1 = -0,0089
+(IC [-0,0153, -0,0028]) y Δrecall = -0,0200 (IC [-0,0315, -0,0090]).
+
+Los intervalos cuantifican variación de las observaciones del holdout; no
+incluyen la variación por volver a entrenar o cambiar de captura.
 
 Las evidencias exportadas están en:
 
