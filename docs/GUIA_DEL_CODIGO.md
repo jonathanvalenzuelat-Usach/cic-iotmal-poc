@@ -1,10 +1,9 @@
 # Guía comentada del código
 
-Esta guía recorre los módulos, funciones y notebooks del proyecto. El objetivo
-es comparar, como experimentos binarios independientes, CIC-IDS2017 y
-CIC-YNU-IoTMal 2026 para distinguir tráfico benigno de malicioso. El análisis
-usa CIC-YNU-IoTMal x86; no es un sistema de detección en producción ni una
-prueba de transferencia de un dataset al otro.
+Esta guía recorre los módulos, funciones y notebooks del proyecto. Los avances
+iniciales usan CIC-YNU-IoTMal x86; el experimento final amplía la evaluación a
+ARM, MIPS, MIPSEL y x86. Los modelos se entrenan dentro de cada fuente, no es
+un sistema de producción ni una prueba de transferencia entre datasets.
 
 ## Recorrido general
 
@@ -12,17 +11,22 @@ prueba de transferencia de un dataset al otro.
    CIC-YNU-IoTMal x86.
 2. `notebooks/02_experimentos_hipotesis.ipynb` amplía esa prueba con
    validación cruzada y pruebas exploratorias.
-3. `notebooks/03_comparacion_datasets.ipynb` carga ambos datasets, entrena los
-   mismos clasificadores por separado y guarda resultados comparables.
-4. `src/data_loader.py` normaliza etiquetas y toma una muestra balanceada de
+3. `notebooks/03_comparacion_datasets.ipynb` registra el benchmark previo
+   independiente entre ambos datasets.
+4. `notebooks/03_prototipo_final.ipynb` ejecuta la validación repetida final y
+   muestra la API de predicción binaria.
+5. `src/data_loader.py` normaliza etiquetas y toma una muestra balanceada de
    CIC-IDS2017 leyendo los CSV por bloques.
-5. `src/models.py` construye cuatro clasificadores reproducibles.
-6. `src/stats_tests.py` ejecuta pruebas exploratorias y estima intervalos
-   bootstrap para métricas binarias sobre dos muestras independientes.
-7. `results/` contiene las tablas de evidencia derivadas que se publican.
-8. `tests/test_loader.py` verifica los cargadores, el balance y las funciones
-   estadísticas.
-9. `src/__init__.py` identifica `src/` como el paquete importable del proyecto.
+6. `src/models.py` construye cuatro clasificadores reproducibles.
+7. `src/final_experiment.py` prepara variables, carga arquitecturas y ejecuta
+   CV repetida con tests corregidos.
+8. `src/prototype.py` entrena, guarda y ejecuta el prototipo binario.
+9. `src/stats_tests.py` implementa pruebas exploratorias, bootstrap y
+   contrastes corregidos para CV repetida.
+10. `results/` contiene las tablas de evidencia derivadas.
+11. `tests/test_loader.py` verifica cargadores, balance, estadística y API del
+    prototipo.
+12. `src/__init__.py` identifica `src/` como el paquete importable del proyecto.
 
 ## `src/data_loader.py`
 
@@ -112,6 +116,21 @@ que los arreglos correspondan a las mismas particiones. Un valor p significativo
 indica que hay evidencia de diferencias globales entre modelos, pero no dice
 por sí solo qué pares difieren. El notebook lo aplica a los F1 de los folds.
 
+### `corrected_repeated_cv_test(scores_a, scores_b, n_splits, ...)`
+
+Contrasta dos configuraciones evaluadas en exactamente los mismos folds de
+validación repetida. Usa la corrección de Nadeau-Bengio para aumentar la
+varianza estimada por el solapamiento entre particiones de entrenamiento y
+devuelve diferencia, intervalo y valor p. No se aplica entre datasets
+independientes ni elimina la dependencia de observaciones reutilizadas.
+
+### `holm_adjust(p_values)`
+
+Aplica el ajuste secuencial de Holm a una familia de valores p. En la corrida
+final la familia se define por dataset y métrica e incluye las comparaciones
+pareadas entre 12 configuraciones (cuatro clasificadores por tres grupos de
+variables).
+
 ### `pairwise_wilcoxon(model_scores)`
 
 Compara cada par de clasificadores con Wilcoxon pareado sobre sus resultados
@@ -130,6 +149,31 @@ independientes y por eso se interpretan como exploratorias. El bootstrap de
 la comparación estima incertidumbre en las observaciones de prueba, pero no
 incluye cambios por volver a entrenar o cambiar de captura.
 
+### `src/final_experiment.py` y `notebooks/03_prototipo_final.ipynb`
+
+El experimento final opera sobre muestras balanceadas y repite cinco folds
+estratificados dos veces. Evalúa cuatro modelos (`logistic`, `decision_tree`,
+`random_forest`, `knn`) y tres grupos: todas las variables numéricas,
+dinámicas de flujo identificadas por nombre y diez variables elegidas por
+información mutua. La selección de variables está dentro del pipeline de cada
+fold, por lo que solo ve el entrenamiento.
+
+Se calculan precisión, recall, F1, exactitud balanceada y correlación de
+Matthews. Por cada dataset y métrica, se comparan las 12 configuraciones con
+tests t corregidos de Nadeau-Bengio y valores p ajustados por Holm. El análisis
+inferencial es **dentro de cada dataset**; métricas de esquemas diferentes no
+son una prueba de transferencia. El script
+`python -m scripts.run_final_experiment --help` documenta entradas y opciones.
+
+### `src/prototype.py` y `scripts/train_detector.py`
+
+`train_detector` compone imputación y clasificador, conserva los nombres de las
+variables de entrenamiento y falla explícitamente si falta una etiqueta o una
+clase. `predict_flows` exige el mismo esquema, ignora columnas adicionales y
+devuelve `prediction`, `prediction_label` y probabilidad de clase maliciosa.
+`save_detector` guarda el bundle mediante Joblib; solo deben cargarse archivos
+de confianza. Este prototipo no es un sistema de producción.
+
 ## `tests/test_loader.py`
 
 La función `test_iotmal_binary_label` utiliza `tmp_path`, un directorio temporal
@@ -137,7 +181,9 @@ administrado por pytest. Escribe dos filas sintéticas (una benigna y una de
 Mirai), llama a `load_iotmal` y verifica que las etiquetas sean `[0, 1]`. Así,
 las pruebas no necesitan conectarse a Internet ni leer los datasets grandes.
 También se comprueba que CIC-IDS2017 quede balanceado al leer múltiples CSV y
-que el cálculo bootstrap acepte predicciones binarias de ambos conjuntos.
+que el cálculo bootstrap acepte predicciones binarias de ambos conjuntos. Las
+pruebas finales verifican la t corregida y Holm, ejecutan un experimento
+pequeño en datos sintéticos y validan predicción/errores del prototipo.
 
 ## `notebooks/01_PoC_preliminar.ipynb`
 
@@ -213,24 +259,33 @@ evitar filtrar identificadores o etiquetas.
 - `pandas`, `numpy` y `pyarrow`: lectura y tratamiento tabular/Parquet.
 - `scikit-learn`: pipelines, modelos, validación cruzada, imputación y métricas.
 - `scipy`: pruebas estadísticas.
+- `joblib`: persistencia local del prototipo.
 - `pytest`: ejecución de las pruebas.
 - `notebook` e `ipykernel`: ejecución local de Jupyter.
+- `python-pptx`: generación de la presentación final desde los resultados.
 
 ## Ejecutar y verificar
 
 Desde la raíz del repositorio:
 
 ```bash
-python -m pip install -r requirements.txt
-python -m pytest tests
-$env:CIC_IDS2017_DIR = "C:\Users\Hp\Documents\Modulo 3\Experimentacion Computacional\CIC-IDS-2017\CSVs\MachineLearningCSV\MachineLearningCVE"
-jupyter notebook notebooks/03_comparacion_datasets.ipynb
+python -m pip install -r requirements-lock.txt
+python -m pytest tests -q
+$env:CIC_IDS2017_DIR = "C:\ruta\MachineLearningCVE"
+python -m scripts.run_final_experiment `
+  --iotmal-root "C:\ruta\CIC-YNU-IoTMal Dataset 2026" `
+  --architectures arm mips mipsel x86 `
+  --cic-ids-dir $env:CIC_IDS2017_DIR `
+  --samples-per-class 5000 --splits 5 --repeats 2 --seed 2026
+python -m scripts.build_final_presentation
 ```
 
-Ejecuta todas las celdas en orden. Los datos originales CIC-IDS2017 no se
-versionan en GitHub; cada usuario debe obtenerlos y configurar la carpeta
-`MachineLearningCVE`. El notebook genera las tres tablas CSV versionadas en
-`results/`.
+También se puede abrir `notebooks/03_prototipo_final.ipynb` y ejecutar todas
+las celdas. Los datos originales CIC-IDS2017 y las arquitecturas completas no
+se versionan; hay que obtenerlos y configurar las rutas antes de reproducir la
+corrida completa. El Parquet x86 del repositorio permite ejecutar el caso x86.
+El manifiesto generado documenta las entradas, la configuración, las
+versiones instaladas y los hashes SHA-256.
 
 ## Límites actuales que deben tenerse presentes
 
@@ -240,6 +295,10 @@ versionan en GitHub; cada usuario debe obtenerlos y configurar la carpeta
   maliciosas; no evalúa familias de malware por separado.
 - El muestreo balanceado y la división aleatoria no representan prevalencias ni
   separación temporal, por dispositivo o captura.
-- Los intervalos bootstrap cuantifican variación del holdout, no del
-  entrenamiento. Los resultados son preliminares y no representan desempeño
-  en producción ni generalización entre redes.
+- El bootstrap anterior cuantifica variación de observaciones del holdout; la
+  prueba corregida final compara configuraciones dentro de cada fuente, no
+  datasets entre sí.
+- La validación cruzada repetida reutiliza filas y no sustituye nuevas
+  capturas, dispositivos o evaluación temporal.
+- Los resultados no representan desempeño de producción ni generalización
+  entre redes.

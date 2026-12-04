@@ -17,10 +17,7 @@ from src.data_loader import load_iotmal, sample_cic_ids2017
 from src.models import get_models
 
 
-DEFAULT_CIC_DIR = Path(
-    r"C:\Users\Hp\Documents\Modulo 3\Experimentacion Computacional"
-    r"\CIC-IDS-2017\CSVs\MachineLearningCSV\MachineLearningCVE"
-)
+DEFAULT_CIC_DIR = Path("data/cic_ids2017")
 SAMPLE_SIZES_PER_CLASS = (1_000, 2_500, 5_000, 10_000)
 METRICS = ("precision", "recall", "f1")
 

@@ -6,6 +6,10 @@ results/*.png
 !results/comparacion_modelos_cic_ids2017_iotmal.csv
 !results/hipotesis_cic_ids2017_iotmal_bootstrap.csv
 !results/resumen_muestras_cic_ids2017_iotmal.csv
+!results/final_cv_metrics.csv
+!results/final_cv_tests.csv
+!results/final_dataset_manifest.csv
 !results/variabilidad_repeticiones.csv
 !results/variabilidad_resumen.csv
 !results/variabilidad_diferencias.csv
+models/

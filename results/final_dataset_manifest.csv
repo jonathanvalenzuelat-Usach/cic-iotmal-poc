@@ -1,0 +1,6 @@
+dataset,source_rows_benign,source_rows_malicious,sample_rows_per_class,source
+CIC-YNU-IoTMal-arm,51791,685860,5000,Parquet Format.tar.xz
+CIC-YNU-IoTMal-mips,83968,786049,5000,pcap.parquet
+CIC-YNU-IoTMal-mipsel,81254,1022762,5000,pcap.parquet
+CIC-YNU-IoTMal-x86,82622,373019,5000,pcap.parquet
+CIC-IDS2017,2273097,557646,5000,MachineLearningCVE/*.csv

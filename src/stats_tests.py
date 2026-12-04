@@ -4,7 +4,7 @@ from itertools import combinations
 
 import numpy as np
 import pandas as pd
-from scipy.stats import friedmanchisquare, wilcoxon
+from scipy.stats import friedmanchisquare, t, wilcoxon
 
 
 def _validated_scores(model_scores: dict) -> dict[str, np.ndarray]:
@@ -200,3 +200,79 @@ def bootstrap_binary_metric_differences(
             "ci_upper": float(upper),
         }
     return results
+
+
+def corrected_repeated_cv_test(
+    scores_a,
+    scores_b,
+    n_splits: int,
+    confidence_level: float = 0.95,
+) -> dict[str, float]:
+    """Compara dos configuraciones con la corrección de Nadeau-Bengio.
+
+    Las puntuaciones deben proceder de los mismos folds de una validación
+    cruzada repetida. La corrección reduce la varianza estimada para reflejar
+    que los conjuntos de entrenamiento se solapan entre folds.
+    """
+    a = np.asarray(scores_a, dtype=float)
+    b = np.asarray(scores_b, dtype=float)
+    if a.ndim != 1 or b.ndim != 1 or len(a) != len(b) or len(a) < 2:
+        raise ValueError("Se requieren dos vectores unidimensionales emparejados.")
+    if not np.isfinite(a).all() or not np.isfinite(b).all():
+        raise ValueError("Las puntuaciones deben ser numéricas y finitas.")
+    if n_splits < 2:
+        raise ValueError("n_splits debe ser al menos 2.")
+    if not 0 < confidence_level < 1:
+        raise ValueError("confidence_level debe estar entre 0 y 1.")
+
+    differences = b - a
+    estimate = float(differences.mean())
+    sample_count = len(differences)
+    test_train_ratio = 1 / (n_splits - 1)
+    corrected_variance = (1 / sample_count + test_train_ratio) * float(
+        differences.var(ddof=1)
+    )
+    standard_error = float(np.sqrt(corrected_variance))
+    degrees_freedom = sample_count - 1
+    critical_value = float(
+        t.ppf((1 + confidence_level) / 2, degrees_freedom)
+    )
+
+    if standard_error == 0:
+        p_value = 1.0 if estimate == 0 else 0.0
+        statistic = 0.0 if estimate == 0 else float(np.copysign(np.inf, estimate))
+    else:
+        statistic = estimate / standard_error
+        p_value = max(
+            float(2 * t.sf(abs(statistic), degrees_freedom)),
+            float(np.finfo(float).tiny),
+        )
+
+    return {
+        "mean_difference_b_minus_a": estimate,
+        "standard_error": standard_error,
+        "ci_lower": estimate - critical_value * standard_error,
+        "ci_upper": estimate + critical_value * standard_error,
+        "statistic": float(statistic),
+        "degrees_freedom": float(degrees_freedom),
+        "p_value": p_value,
+        "confidence_level": confidence_level,
+        "test_train_ratio": test_train_ratio,
+    }
+
+
+def holm_adjust(p_values) -> np.ndarray:
+    """Ajusta una familia de valores p con el procedimiento de Holm."""
+    values = np.asarray(p_values, dtype=float)
+    if values.ndim != 1 or not np.isfinite(values).all():
+        raise ValueError("Los valores p deben ser un vector finito.")
+    if ((values < 0) | (values > 1)).any():
+        raise ValueError("Los valores p deben estar entre 0 y 1.")
+
+    order = np.argsort(values)
+    adjusted = np.empty_like(values)
+    running_max = 0.0
+    for rank, index in enumerate(order):
+        running_max = max(running_max, (len(order) - rank) * values[index])
+        adjusted[index] = min(running_max, 1.0)
+    return adjusted

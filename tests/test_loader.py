@@ -4,7 +4,9 @@ import pytest
 from src.data_loader import load_iotmal, sample_cic_ids2017
 from src.stats_tests import (
     bootstrap_binary_metric_differences,
+    corrected_repeated_cv_test,
     friedman_across_models,
+    holm_adjust,
     pairwise_wilcoxon,
 )
 
@@ -117,3 +119,69 @@ def test_bootstrap_metric_differences_compares_independent_binary_sets():
     assert result["f1"]["difference_b_minus_a"] > 0
     assert result["recall"]["difference_b_minus_a"] > 0
     assert result["f1"]["ci_lower"] <= result["f1"]["ci_upper"]
+
+
+def test_corrected_repeated_cv_test_uses_paired_scores_and_returns_interval():
+    result = corrected_repeated_cv_test(
+        [0.70, 0.72, 0.71, 0.73, 0.69],
+        [0.75, 0.77, 0.76, 0.78, 0.74],
+        n_splits=5,
+    )
+
+    assert result["mean_difference_b_minus_a"] == pytest.approx(0.05)
+    assert result["ci_lower"] <= result["mean_difference_b_minus_a"]
+    assert result["mean_difference_b_minus_a"] <= result["ci_upper"]
+    assert result["test_train_ratio"] == pytest.approx(0.25)
+
+
+def test_holm_adjust_preserves_order_and_bounds():
+    adjusted = holm_adjust([0.01, 0.04, 0.03])
+
+    assert adjusted.tolist() == pytest.approx([0.03, 0.06, 0.06])
+    assert (adjusted >= [0.01, 0.04, 0.03]).all()
+
+
+def test_final_repeated_cv_runs_all_feature_sets_and_adjusts_tests():
+    from src.final_experiment import run_repeated_cv
+
+    frame = pd.DataFrame({
+        "Flow Duration": list(range(20)) * 2,
+        "Packet Size": [value % 4 for value in range(40)],
+        "MalwareFamily": ["Benign"] * 20 + ["Mirai"] * 20,
+        "Arch": ["x86"] * 40,
+        "binary_label": [0] * 20 + [1] * 20,
+    })
+    metrics, tests = run_repeated_cv(
+        {"synthetic": frame},
+        samples_per_class=20,
+        n_splits=2,
+        n_repeats=1,
+        random_state=5,
+    )
+
+    assert len(metrics) == 3 * 4 * 2
+    assert set(metrics["feature_set"]) == {
+        "all_features",
+        "flow_dynamics",
+        "top_10_mutual_information",
+    }
+    assert len(tests) == 5 * 12 * 11 // 2
+    assert tests["p_value_holm"].between(0, 1).all()
+
+
+def test_detector_bundle_predicts_and_rejects_missing_features():
+    from src.prototype import predict_flows, train_detector
+
+    frame = pd.DataFrame({
+        "Rate": list(range(20)) * 2,
+        "Packet Size": [value % 5 for value in range(40)],
+        "binary_label": [0] * 20 + [1] * 20,
+    })
+    bundle = train_detector(frame, model_name="logistic", random_state=9)
+    predictions = predict_flows(bundle, frame.drop(columns="binary_label"))
+
+    assert len(predictions) == len(frame)
+    assert set(predictions["prediction"]).issubset({0, 1})
+    assert predictions["malicious_probability"].between(0, 1).all()
+    with pytest.raises(ValueError, match="Faltan variables"):
+        predict_flows(bundle, frame[["Rate"]])
