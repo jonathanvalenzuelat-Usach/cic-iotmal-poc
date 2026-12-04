@@ -95,6 +95,79 @@ Las evidencias exportadas están en:
 - [Notebook comparativo ejecutable](notebooks/03_comparacion_datasets.ipynb)
 - [Guía comentada del código](docs/GUIA_DEL_CODIGO.md)
 
+### Variabilidad al reducir la muestra
+
+Para observar cuánto dependen las métricas del tamaño de la muestra y de la
+partición aleatoria, `scripts/analisis_variabilidad.py` repite el entrenamiento
+20 veces para muestras balanceadas de 1 000, 2 500, 5 000 y 10 000 filas por
+clase, en ambos datasets. Cada repetición usa un muestreo y un holdout
+estratificado 80/20 con semillas distintas. Se reportan precisión, recall y F1
+por modelo, además de su desviación estándar y percentiles 5 y 95.
+
+En regresión logística, la desviación estándar de F1 bajó de 0,0123 a
+0,0035 en CIC-IDS2017 y de 0,0075 a 0,0015 en IoTMal al pasar de 1 000 a
+10 000 filas por clase. En Random Forest bajó de 0,0051 a 0,0010 y de
+0,0080 a 0,0019, respectivamente.
+
+La siguiente tabla muestra la diferencia **IoTMal menos CIC-IDS2017** en F1 y
+recall para cada tamaño de muestra. P5-P95 son los percentiles observados entre
+las 20 repeticiones, no intervalos de confianza. La última columna indica en
+qué porcentaje de repeticiones la diferencia alcanzó al menos +0,03.
+
+| Filas por clase | Modelo | Métrica | Diferencia media | Desv. estándar | P5-P95 | Repeticiones con diferencia >= +0,03 |
+|---:|---|---|---:|---:|---:|---:|
+| 1 000 | Árbol | F1 | -0,0117 | 0,0139 | [-0,0331; +0,0033] | 0% |
+| 1 000 | Árbol | Recall | -0,0155 | 0,0131 | [-0,0400; +0,0053] | 0% |
+| 1 000 | KNN | F1 | +0,0139 | 0,0101 | [-0,0044; +0,0284] | 5% |
+| 1 000 | KNN | Recall | -0,0138 | 0,0224 | [-0,0500; +0,0112] | 5% |
+| 1 000 | Regresión logística | F1 | +0,0460 | 0,0119 | [+0,0236; +0,0605] | 90% |
+| 1 000 | Regresión logística | Recall | +0,0222 | 0,0206 | [-0,0050; +0,0555] | 35% |
+| 1 000 | Random Forest | F1 | -0,0103 | 0,0092 | [-0,0256; +0,0054] | 0% |
+| 1 000 | Random Forest | Recall | -0,0118 | 0,0153 | [-0,0305; +0,0158] | 5% |
+| 2 500 | Árbol | F1 | -0,0129 | 0,0068 | [-0,0261; -0,0049] | 0% |
+| 2 500 | Árbol | Recall | -0,0155 | 0,0094 | [-0,0282; -0,0037] | 0% |
+| 2 500 | KNN | F1 | +0,0050 | 0,0055 | [-0,0056; +0,0126] | 0% |
+| 2 500 | KNN | Recall | -0,0159 | 0,0090 | [-0,0302; -0,0037] | 0% |
+| 2 500 | Regresión logística | F1 | +0,0420 | 0,0079 | [+0,0309; +0,0510] | 95% |
+| 2 500 | Regresión logística | Recall | +0,0262 | 0,0139 | [+0,0057; +0,0427] | 40% |
+| 2 500 | Random Forest | F1 | -0,0097 | 0,0044 | [-0,0156; -0,0040] | 0% |
+| 2 500 | Random Forest | Recall | -0,0166 | 0,0075 | [-0,0247; -0,0059] | 0% |
+| 5 000 | Árbol | F1 | -0,0154 | 0,0037 | [-0,0207; -0,0100] | 0% |
+| 5 000 | Árbol | Recall | -0,0211 | 0,0057 | [-0,0290; -0,0129] | 0% |
+| 5 000 | KNN | F1 | -0,0018 | 0,0044 | [-0,0084; +0,0059] | 0% |
+| 5 000 | KNN | Recall | -0,0200 | 0,0069 | [-0,0311; -0,0115] | 0% |
+| 5 000 | Regresión logística | F1 | +0,0399 | 0,0064 | [+0,0295; +0,0498] | 90% |
+| 5 000 | Regresión logística | Recall | +0,0208 | 0,0112 | [+0,0068; +0,0412] | 15% |
+| 5 000 | Random Forest | F1 | -0,0118 | 0,0038 | [-0,0162; -0,0064] | 0% |
+| 5 000 | Random Forest | Recall | -0,0206 | 0,0071 | [-0,0293; -0,0098] | 0% |
+| 10 000 | Árbol | F1 | -0,0155 | 0,0021 | [-0,0182; -0,0118] | 0% |
+| 10 000 | Árbol | Recall | -0,0220 | 0,0027 | [-0,0251; -0,0175] | 0% |
+| 10 000 | KNN | F1 | -0,0033 | 0,0037 | [-0,0064; +0,0028] | 0% |
+| 10 000 | KNN | Recall | -0,0194 | 0,0043 | [-0,0255; -0,0134] | 0% |
+| 10 000 | Regresión logística | F1 | +0,0406 | 0,0044 | [+0,0346; +0,0470] | 100% |
+| 10 000 | Regresión logística | Recall | +0,0242 | 0,0074 | [+0,0153; +0,0376] | 15% |
+| 10 000 | Random Forest | F1 | -0,0102 | 0,0025 | [-0,0134; -0,0063] | 0% |
+| 10 000 | Random Forest | Recall | -0,0196 | 0,0037 | [-0,0255; -0,0140] | 0% |
+
+La ejecución requiere los CSV locales de CIC-IDS2017:
+
+```bash
+python -m scripts.analisis_variabilidad
+```
+
+Los archivos [`variabilidad_repeticiones.csv`](results/variabilidad_repeticiones.csv),
+[`variabilidad_resumen.csv`](results/variabilidad_resumen.csv) y
+[`variabilidad_diferencias.csv`](results/variabilidad_diferencias.csv) guardan
+las mediciones individuales, el resumen de dispersión y todas las diferencias,
+incluidas precisión, recall y F1, respectivamente. El experimento parte de una
+muestra balanceada base de 10 000 filas por clase; por
+ello, las repeticiones estiman variabilidad dentro de esa muestra base y no
+sustituyen una evaluación con nuevas capturas. Con 10 000 filas se reutilizan
+las mismas observaciones, por lo que la variación proviene de la partición de
+entrenamiento/prueba y de la semilla del modelo; con tamaños menores, también
+varían las observaciones seleccionadas. Los resúmenes son descriptivos: no
+reemplazan los intervalos bootstrap ajustados usados para evaluar H1.
+
 ## Alcance del avance
 
 Este entregable es un Proof-of-Concept, no el sistema final. La comparación
