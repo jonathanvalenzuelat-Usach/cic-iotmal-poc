@@ -42,7 +42,8 @@ CIC-IDS2017 y CIC-YNU-IoTMal 2026 describen capturas y dominios distintos. El
 segundo dataset añade tráfico asociado a malware IoT y arquitecturas ARM,
 MIPS, MIPSEL y x86, y contiene PCAP, STRACE y SAR. Este proyecto usa solamente
 las tablas de flujos PCAP y agrupa `Benign` como clase 0 y cualquier otra
-familia como clase 1.
+familia como clase 1. Para CIC-IDS2017 se utilizó la distribución preparada en
+Kaggle como fuente de datos: <https://www.kaggle.com/datasets/dhoogla/cicids2017/data>.
 
 El problema de investigación es comprobar cuán consistente resulta una
 clasificación binaria de tráfico real en ambas fuentes y en las arquitecturas
@@ -250,11 +251,13 @@ Limitaciones principales:
    https://doi.org/10.5220/0006639801080116
 2. Canadian Institute for Cybersecurity. *CIC-IDS2017 Dataset*.
    https://www.unb.ca/cic/datasets/ids-2017.html
-3. Canadian Institute for Cybersecurity. *CIC-YNU-IoTMal Dataset 2026*.
+3. Dhoogla. *CIC-IDS2017 Dataset, distribución en Kaggle*.
+   https://www.kaggle.com/datasets/dhoogla/cicids2017/data
+4. Canadian Institute for Cybersecurity. *CIC-YNU-IoTMal Dataset 2026*.
    https://www.unb.ca/cic/datasets/ynu-iot-2026.html
-4. Nadeau, C., & Bengio, Y. (2003). “Inference for the Generalization Error.”
+5. Nadeau, C., & Bengio, Y. (2003). “Inference for the Generalization Error.”
    *Machine Learning*, 52, 239–281.
-5. ACM. *Artifact Review and Badging*.
+6. ACM. *Artifact Review and Badging*.
    https://www.acm.org/publications/policies/artifact-review-and-badging-current
-6. Pauta del curso, *Experimentación Computacional 3ra Parte 2026*, páginas
+7. Pauta del curso, *Experimentación Computacional 3ra Parte 2026*, páginas
    4–10: requerimientos de Entrega 4, estructura, notebook y ejecución Run All.
