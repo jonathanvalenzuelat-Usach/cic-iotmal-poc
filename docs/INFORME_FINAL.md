@@ -90,6 +90,35 @@ variables por información mutua también se ajusta dentro del fold de
 entrenamiento. Los datos CIC-IDS2017 se leen por bloques para limitar memoria;
 el archivo ARM de IoTMal puede permanecer dentro de su archivo tar.xz.
 
+### Metodología de selección de clasificadores
+
+Los “clasificadores óptimos” no se obtuvieron mediante una búsqueda automática
+de hiperparámetros. Se utilizó una comparación empírica entre configuraciones
+predefinidas de los cuatro algoritmos y tres estrategias de variables.
+
+Los hiperparámetros fijos fueron: regresión logística con 1000 iteraciones
+máximas; árbol de decisión con profundidad máxima 12; Random Forest con 100
+árboles y profundidad máxima 12; y KNN con 5 vecinos. Regresión logística y
+KNN utilizaron estandarización dentro del pipeline. Los modelos que permiten
+ponderación de clases se configuraron con `class_weight="balanced"`.
+
+Para cada fuente se construyeron las 12 configuraciones y se evaluaron sobre
+los mismos diez folds de la validación estratificada repetida. En cada fold se
+calculó el desempeño con las cinco métricas y se calculó el promedio de las diez
+evaluaciones. Una configuración se llamó óptima dentro del conjunto estudiado
+cuando obtuvo el mayor promedio de la métrica considerada. En el resumen
+principal se utilizó el F1 promedio para identificar la configuración con
+mayor desempeño.
+
+Esta metodología permite seleccionar y comparar configuraciones con los
+mismos datos de partición, pero no demuestra un máximo global del espacio de
+hiperparámetros. No se aplicaron `GridSearchCV`, `RandomizedSearchCV`,
+optimización bayesiana ni ajuste sistemático del número de vecinos, profundidad,
+cantidad de árboles o umbral de clasificación. Por ello, “óptimo” debe
+interpretarse como “la mejor configuración entre las alternativas evaluadas”,
+no como la configuración óptima teórica ni como un diseño listo para
+desplegarse en producción.
+
 ### Volumen y balance de los datos
 
 | Fuente | Flujos benignos leídos | Flujos maliciosos leídos | Filas usadas |
