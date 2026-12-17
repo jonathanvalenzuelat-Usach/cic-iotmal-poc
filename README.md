@@ -13,6 +13,7 @@ un prototipo de inferencia reutilizable.
 - **Experimento y pruebas estadísticas:** [src/final_experiment.py](src/final_experiment.py) y [src/stats_tests.py](src/stats_tests.py)
 - **Presentación anterior:** [docs/Entrega_2_PoC_CIC_YNU_IoTMal_2026_ordenada.pptx](docs/Entrega_2_PoC_CIC_YNU_IoTMal_2026_ordenada.pptx)
 - **Presentación final:** [docs/Entrega_4_Presentacion_Final.pptx](docs/Entrega_4_Presentacion_Final.pptx)
+- **Artículo científico (PDF, versión IEEE):** [Descargar artículo](docs/Evaluaci%C3%B3n%20comparativa%20de%20clasificadores%20para%20la%20detecci%C3%B3n%20binaria%20de%20tr%C3%A1fico%20malicioso%20en%20CIC%20-%20IDS2017%20y%20CIC-YNU-IoTMal%202026.pdf)
 
 ## Pregunta e hipótesis
 
